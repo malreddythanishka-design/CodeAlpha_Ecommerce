@@ -103,3 +103,38 @@ button:hover {
 #total {
     margin-top: 15px;
 }
+
+#checkout {
+    margin-top: 30px;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+}
+
+#checkout h2 {
+    margin-bottom: 20px;
+}
+
+#checkout-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#checkout-form input,
+#checkout-form textarea {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+#checkout-form textarea {
+    height: 90px;
+    resize: vertical;
+}
+
+#order-message {
+    margin-top: 20px;
+    color: green;
+}

@@ -75,3 +75,39 @@ function updateCart() {
     document.getElementById('total').textContent =
         'Total: ₹' + total;
 }
+
+// Checkout form
+document.getElementById('checkout-form').addEventListener('submit', function(event) {
+    event.preventDefault();
+
+    if (cart.length === 0) {
+        alert('Your cart is empty! Please add products first.');
+        return;
+    }
+
+    let name = document.getElementById('customer-name').value;
+    let email = document.getElementById('customer-email').value;
+    let address = document.getElementById('customer-address').value;
+
+    let total = 0;
+
+    cart.forEach(function(item) {
+        total += item.price * item.quantity;
+    });
+
+    let orderId = 'ORD' + Date.now();
+
+    document.getElementById('order-message').innerHTML = `
+        <h3>Order Placed Successfully!</h3>
+        <p>Thank you, ${name}!</p>
+        <p>Order ID: ${orderId}</p>
+        <p>Email: ${email}</p>
+        <p>Delivery Address: ${address}</p>
+        <p>Total Amount: ₹${total}</p>
+    `;
+
+    cart = [];
+    updateCart();
+
+    document.getElementById('checkout-form').reset();
+});
