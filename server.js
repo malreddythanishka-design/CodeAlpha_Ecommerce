@@ -1,29 +1,41 @@
-const Order = require('./models/Order');
-const bcrypt = require('bcryptjs');
-const session = require('express-session');
-const User = require('./models/User');
+
 const express = require('express');
 const mongoose = require('mongoose');
 const path = require('path');
+const bcrypt = require('bcryptjs');
+const session = require('express-session');
 require('dotenv').config();
 
 const Product = require('./models/Product');
+const Order = require('./models/Order');
+const User = require('./models/User');
 
 const app = express();
 
-// Middleware
+// Basic middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Session middleware MUST come before API routes
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        maxAge: 24 * 60 * 60 * 1000,
+        sameSite: 'lax'
+    }
+}));
 
 // Serve frontend
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Home page
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// Get all products
+// Get products
 app.get('/api/products', async (req, res) => {
     try {
         const products = await Product.find();
@@ -33,7 +45,7 @@ app.get('/api/products', async (req, res) => {
     }
 });
 
-// Add a product
+// Add product
 app.post('/api/products', async (req, res) => {
     try {
         const newProduct = new Product({
@@ -44,26 +56,13 @@ app.post('/api/products', async (req, res) => {
         });
 
         const savedProduct = await newProduct.save();
-
         res.status(201).json(savedProduct);
     } catch (error) {
         res.status(400).json({ message: 'Error adding product' });
     }
 });
 
-// Connect to MongoDB
-mongoose.connect(process.env.MONGODB_URI)
-    .then(() => {
-        console.log('MongoDB Connected Successfully!');
-
-        app.listen(3000, () => {
-            console.log('Server running at http://localhost:3000');
-        });
-    })
-    .catch((error) => {
-        console.log('MongoDB Connection Error:', error.message);
-    });
-
+// Register user
 app.post('/api/register', async (req, res) => {
     try {
         const { name, email, password } = req.body;
@@ -74,7 +73,8 @@ app.post('/api/register', async (req, res) => {
             });
         }
 
-        const existingUser = await User.findOne({ email });
+        const normalizedEmail = email.trim().toLowerCase();
+        const existingUser = await User.findOne({ email: normalizedEmail });
 
         if (existingUser) {
             return res.status(400).json({
@@ -84,29 +84,99 @@ app.post('/api/register', async (req, res) => {
 
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        const newUser = new User({
-            name,
-            email,
+        await new User({
+            name: name.trim(),
+            email: normalizedEmail,
             password: hashedPassword
-        });
-
-        await newUser.save();
+        }).save();
 
         res.status(201).json({
             message: 'Registration successful!'
         });
-
     } catch (error) {
-        res.status(500).json({
-            message: 'Registration failed'
-        });
+        res.status(500).json({ message: 'Registration failed' });
     }
 });
 
-// Place an order
+// Login user
+app.post('/api/login', async (req, res) => {
+    try {
+        const { email, password } = req.body;
+
+        if (!email || !password) {
+            return res.status(400).json({
+                message: 'Enter your email and password'
+            });
+        }
+
+        const user = await User.findOne({
+            email: email.trim().toLowerCase()
+        });
+
+        if (!user || !(await bcrypt.compare(password, user.password))) {
+            return res.status(401).json({
+                message: 'Invalid email or password'
+            });
+        }
+
+        req.session.userId = user._id.toString();
+
+        res.json({
+            message: 'Login successful!',
+            user: {
+                name: user.name
+            }
+        });
+    } catch (error) {
+        res.status(500).json({ message: 'Login failed' });
+    }
+});
+
+// Check current login status
+app.get('/api/me', async (req, res) => {
+    try {
+        if (!req.session.userId) {
+            return res.json({ loggedIn: false });
+        }
+
+        const user = await User.findById(req.session.userId);
+
+        if (!user) {
+            return res.json({ loggedIn: false });
+        }
+
+        res.json({
+            loggedIn: true,
+            user: { name: user.name }
+        });
+    } catch (error) {
+        res.status(500).json({ message: 'Unable to check login status' });
+    }
+});
+
+// Logout user
+app.post('/api/logout', (req, res) => {
+    req.session.destroy((error) => {
+        if (error) {
+            return res.status(500).json({
+                message: 'Logout failed'
+            });
+        }
+
+        res.clearCookie('connect.sid');
+        res.json({ message: 'Logged out successfully!' });
+    });
+});
+
+// Place order
 app.post('/api/orders', async (req, res) => {
     try {
-        const { customerName, customerEmail, customerAddress, items } = req.body;
+        const {
+            customerName,
+            customerEmail,
+            customerAddress,
+            items
+        } = req.body;
 
         if (!customerName || !customerEmail || !customerAddress ||
             !Array.isArray(items) || items.length === 0) {
@@ -116,12 +186,13 @@ app.post('/api/orders', async (req, res) => {
         }
 
         let totalAmount = 0;
-        let orderItems = [];
+        const orderItems = [];
 
         for (const item of items) {
             const product = await Product.findOne({ name: item.name });
 
-            if (!product || !Number.isInteger(item.quantity) || item.quantity < 1) {
+            if (!product || !Number.isInteger(item.quantity) ||
+                item.quantity < 1) {
                 return res.status(400).json({
                     message: 'Invalid product or quantity'
                 });
@@ -136,73 +207,33 @@ app.post('/api/orders', async (req, res) => {
             totalAmount += product.price * item.quantity;
         }
 
-        const newOrder = new Order({
+        const savedOrder = await new Order({
             orderId: 'ORD' + Date.now(),
             customerName,
             customerEmail,
             customerAddress,
             items: orderItems,
             totalAmount
-        });
-
-        const savedOrder = await newOrder.save();
+        }).save();
 
         res.status(201).json({
             message: 'Order placed successfully!',
             order: savedOrder
         });
-
     } catch (error) {
-        res.status(500).json({
-            message: 'Error placing order'
-        });
+        res.status(500).json({ message: 'Error placing order' });
     }
 });
-// Session configuration
-app.use(session({
-    secret: process.env.SESSION_SECRET,
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-        httpOnly: true,
-        maxAge: 24 * 60 * 60 * 1000,
-        sameSite: 'lax'
-    }
-}));
 
-app.post('/api/login', async (req, res) => {
-    try {
-        const { email, password } = req.body;
+// Connect database and start server
+mongoose.connect(process.env.MONGODB_URI)
+    .then(() => {
+        console.log('MongoDB Connected Successfully!');
 
-        const user = await User.findOne({ email });
-
-        if (!user) {
-            return res.status(401).json({
-                message: 'Invalid email or password'
-            });
-        }
-
-        const isMatch = await bcrypt.compare(
-            password,
-            user.password
-        );
-
-        if (!isMatch) {
-            return res.status(401).json({
-                message: 'Invalid email or password'
-            });
-        }
-
-        req.session.userId = user._id;
-
-        res.json({
-            message: 'Login successful!',
-            name: user.name
+        app.listen(3000, () => {
+            console.log('Server running at http://localhost:3000');
         });
-
-    } catch (error) {
-        res.status(500).json({
-            message: 'Login failed'
-        });
-    }
-});
+    })
+    .catch((error) => {
+        console.log('MongoDB Connection Error:', error.message);
+    });
