@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -14,6 +13,51 @@
 <body>
 
     <header>
+
+<section id="auth-section">
+    <h2>User Account</h2>
+
+    <div class="auth-container">
+
+        <div class="auth-box">
+            <h3>Register</h3>
+
+            <form id="register-form">
+                <input type="text" id="register-name"
+                    placeholder="Full Name" required>
+
+                <input type="email" id="register-email"
+                    placeholder="Email" required>
+
+                <input type="password" id="register-password"
+                    placeholder="Password (minimum 8 characters)"
+                    minlength="8" required>
+
+                <button type="submit">Register</button>
+            </form>
+
+            <p id="register-message"></p>
+        </div>
+
+        <div class="auth-box">
+            <h3>Login</h3>
+
+            <form id="login-form">
+                <input type="email" id="login-email"
+                    placeholder="Email" required>
+
+                <input type="password" id="login-password"
+                    placeholder="Password" required>
+
+                <button type="submit">Login</button>
+            </form>
+
+            <p id="login-message"></p>
+        </div>
+
+    </div>
+</section>
+
         <h1>ShopEase</h1>
 
         <nav>
@@ -34,26 +78,14 @@
 
         <div class="product-container">
 
-            <div class="product">
-                <img src="https://placehold.co/300x200?text=Headphones" alt="Headphones">
-                <h3>Headphones</h3>
-                <p>₹999</p>
-                <button onclick="addToCart('Headphones', 999)">Add to Cart</button>
-            </div>
+            <section id="products">
+    <h2>Our Products</h2>
 
-            <div class="product">
-                <img src="https://placehold.co/300x200?text=Watch" alt="Watch">
-                <h3>Smart Watch</h3>
-                <p>₹1499</p>
-                <button onclick="addToCart('Smart Watch', 1499)">Add to Cart</button>
-            </div>
+    <div class="product-container" id="product-list">
+        <p>Loading products...</p>
+    </div>
+    </section>
 
-            <div class="product">
-                <img src="https://placehold.co/300x200?text=Shoes" alt="Shoes">
-                <h3>Shoes</h3>
-                <p>₹1999</p>
-                <button onclick="addToCart('Shoes', 1999)">Add to Cart</button>
-            </div>
 
         </div>
 

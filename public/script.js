@@ -1,3 +1,37 @@
+console.log("ShopEase JavaScript loaded");
+// Load products from MongoDB
+async function loadProducts() {
+    try {
+        const response = await fetch('/api/products');
+        const products = await response.json();
+
+        const productList = document.getElementById('product-list');
+
+        productList.innerHTML = '';
+
+        products.forEach(function(product) {
+            const card = document.createElement('div');
+
+            card.className = 'product';
+
+            card.innerHTML = `
+                <h3>${product.name}</h3>
+                <p>${product.description || ''}</p>
+                <p>Price: ₹${product.price}</p>
+                <button onclick="addToCart('${product.name}', ${product.price})">
+                    Add to Cart
+                </button>
+            `;
+
+            productList.appendChild(card);
+        });
+
+    } catch (error) {
+        console.log('Error loading products:', error);
+    }
+}
+
+loadProducts();
 
 let cart = [];
 
@@ -77,7 +111,8 @@ function updateCart() {
 }
 
 // Checkout form
-document.getElementById('checkout-form').addEventListener('submit', function(event) {
+
+document.getElementById('checkout-form').addEventListener('submit', async function(event) {
     event.preventDefault();
 
     if (cart.length === 0) {
@@ -89,25 +124,114 @@ document.getElementById('checkout-form').addEventListener('submit', function(eve
     let email = document.getElementById('customer-email').value;
     let address = document.getElementById('customer-address').value;
 
-    let total = 0;
-
-    cart.forEach(function(item) {
-        total += item.price * item.quantity;
+    let orderItems = cart.map(function(item) {
+        return {
+            name: item.name,
+            quantity: item.quantity
+        };
     });
 
-    let orderId = 'ORD' + Date.now();
+    try {
+        const response = await fetch('/api/orders', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                customerName: name,
+                customerEmail: email,
+                customerAddress: address,
+                items: orderItems
+            })
+        });
 
-    document.getElementById('order-message').innerHTML = `
-        <h3>Order Placed Successfully!</h3>
-        <p>Thank you, ${name}!</p>
-        <p>Order ID: ${orderId}</p>
-        <p>Email: ${email}</p>
-        <p>Delivery Address: ${address}</p>
-        <p>Total Amount: ₹${total}</p>
-    `;
+        const data = await response.json();
 
-    cart = [];
-    updateCart();
+        if (!response.ok) {
+            alert(data.message || 'Unable to place order');
+            return;
+        }
 
-    document.getElementById('checkout-form').reset();
+        document.getElementById('order-message').textContent =
+            'Order placed successfully! Order ID: ' + data.order.orderId;
+
+        cart = [];
+        updateCart();
+        document.getElementById('checkout-form').reset();
+
+    } catch (error) {
+        alert('Something went wrong. Please try again.');
+        console.log(error);
+    }
+});
+
+// User Registration
+document.getElementById('register-form').addEventListener('submit', async function(event) {
+    event.preventDefault();
+
+    const name = document.getElementById('register-name').value;
+    const email = document.getElementById('register-email').value;
+    const password = document.getElementById('register-password').value;
+
+    try {
+        const response = await fetch('/api/register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                name: name,
+                email: email,
+                password: password
+            })
+        });
+
+        const data = await response.json();
+
+        document.getElementById('register-message').textContent =
+            data.message;
+        console.log("Registration response:", data);
+        if (response.ok) {
+            document.getElementById('register-form').reset();
+        }
+
+    } catch (error) {
+        document.getElementById('register-message').textContent =
+            'Registration failed. Please try again.';
+    }
+});
+
+
+// User Login
+document.getElementById('login-form').addEventListener('submit', async function(event) {
+    event.preventDefault();
+
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-password').value;
+
+    try {
+        const response = await fetch('/api/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                email: email,
+                password: password
+            })
+        });
+
+        const data = await response.json();
+
+        document.getElementById('login-message').textContent =
+            data.message;
+
+        if (response.ok) {
+            document.getElementById('login-form').reset();
+        }
+
+    } catch (error) {
+        document.getElementById('login-message').textContent =
+            'Login failed. Please try again.';
+    }
 });
