@@ -50,6 +50,12 @@
                     placeholder="Password" required>
 
                 <button type="submit">Login</button>
+                <p id="login-message"></p>
+<p id="login-status"></p>
+
+<button type="button" id="logout-button" style="display:none;">
+    Logout
+</button>
             </form>
 
             <p id="login-message"></p>
@@ -80,7 +86,11 @@
 
             <section id="products">
     <h2>Our Products</h2>
-
+    <input
+    type="text"
+    id="product-search"
+    placeholder="Search products..."
+>
     <div class="product-container" id="product-list">
         <p>Loading products...</p>
     </div>
