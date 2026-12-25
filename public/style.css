@@ -240,3 +240,16 @@ button:hover {
 #contact h2 {
     margin-bottom: 15px;
 }
+/* Footer */
+.footer {
+    background: #222;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 30px;
+}
+
+.footer p {
+    margin: 8px 0;
+    font-size: 14px;
+}
