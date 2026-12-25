@@ -393,3 +393,14 @@ if (backToTopButton) {
         });
     });
 }
+// Back to Top Button
+const backToTopButton = document.getElementById('back-to-top');
+
+if (backToTopButton) {
+    backToTopButton.addEventListener('click', () => {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    });
+}
