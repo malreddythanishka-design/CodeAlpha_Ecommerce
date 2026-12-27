@@ -393,3 +393,20 @@ if (backToTopButton) {
         });
     });
 }
+// Clear Shopping Cart
+const clearCartButton = document.getElementById('clear-cart');
+
+if (clearCartButton) {
+    clearCartButton.addEventListener('click', function() {
+        if (cart.length === 0) {
+            alert('Your cart is already empty!');
+            return;
+        }
+
+        cart = [];
+        saveCart();
+        updateCart();
+
+        alert('Your cart has been cleared!');
+    });
+}
