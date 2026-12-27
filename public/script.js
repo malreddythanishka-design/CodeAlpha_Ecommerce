@@ -1,4 +1,3 @@
-
 console.log("ShopEase JavaScript loaded");
 
 // Shopping cart: restore saved items
@@ -28,14 +27,20 @@ async function loadProducts() {
         }
 
         allProducts = await response.json();
-        displayProducts(allProducts);
+
+        console.log('Products loaded:', allProducts);
+
+        applyProductFilters();
+
     } catch (error) {
         console.log('Error loading products:', error);
+
         document.getElementById('product-list').textContent =
             'Unable to load products. Please refresh.';
     }
 }
 
+// Display products safely
 // Display products safely
 function displayProducts(products) {
     const productList = document.getElementById('product-list');
@@ -53,12 +58,15 @@ function displayProducts(products) {
         const name = document.createElement('h3');
         name.textContent = product.name;
 
+        // Display category
+        const category = document.createElement('p');
+        category.textContent = 'Category: ' + (product.category || 'Uncategorized');
+
         const description = document.createElement('p');
         description.textContent = product.description || '';
 
         const price = document.createElement('p');
         price.textContent = 'Price: ₹' + product.price;
-
 
         const button = document.createElement('button');
         button.textContent = 'Add to Cart';
@@ -67,27 +75,61 @@ function displayProducts(products) {
             addToCart(product.name, product.price);
         });
 
-        card.append(name, description, price, button);
+        card.append(name, category, description, price, button);
         productList.appendChild(card);
     });
 }
-
-// Product search
+// Product search and sorting
 const searchInput = document.getElementById('product-search');
+const categoryInput = document.getElementById('filter-category');
+const sortInput = document.getElementById('sort-products');
 
-if (searchInput) {
-    searchInput.addEventListener('input', function() {
-        const searchText = searchInput.value.toLowerCase().trim();
-
-        const filteredProducts = allProducts.filter(function(product) {
-            return product.name.toLowerCase().includes(searchText);
-        });
-
-        displayProducts(filteredProducts);
+function applyProductFilters() {
+    let filteredProducts = [...allProducts];
+// Filter by category
+if (categoryInput && categoryInput.value) {
+    filteredProducts = filteredProducts.filter(function(product) {
+        return product.category === categoryInput.value;
     });
 }
 
-loadProducts();
+    // Search products
+    if (searchInput) {
+        const searchText = searchInput.value.toLowerCase().trim();
+
+        filteredProducts = filteredProducts.filter(function(product) {
+            return product.name.toLowerCase().includes(searchText);
+        });
+    }
+
+    // Sort products
+    if (sortInput) {
+        const sortValue = sortInput.value;
+
+        if (sortValue === 'low-high') {
+            filteredProducts.sort((a, b) => a.price - b.price);
+        } else if (sortValue === 'high-low') {
+            filteredProducts.sort((a, b) => b.price - a.price);
+        } else if (sortValue === 'name') {
+            filteredProducts.sort((a, b) =>
+                a.name.localeCompare(b.name)
+            );
+        }
+    }
+
+    displayProducts(filteredProducts);
+}
+
+if (searchInput) {
+    searchInput.addEventListener('input', applyProductFilters);
+}
+
+if (sortInput) {
+    sortInput.addEventListener('change', applyProductFilters);
+}
+if (categoryInput) {
+    categoryInput.addEventListener('change', applyProductFilters);
+}
 
 // Add product to cart
 function addToCart(name, price) {
@@ -412,3 +454,4 @@ if (clearCartButton) {
         alert('Your cart has been cleared!');
     });
 }
+loadProducts();

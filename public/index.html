@@ -78,68 +78,77 @@
         <p>Find your favourite products at great prices.</p>
     </section>
 
-    <main>
+<main>
 
-        <h2 id="products">Our Products</h2>
-
-        <div class="product-container">
-
-            <section id="products">
+    <section id="products">
+<section id="products">
     <h2>Our Products</h2>
+
     <input
-    type="text"
-    id="product-search"
-    placeholder="Search products..."
->
+        type="text"
+        id="product-search"
+        placeholder="Search products..."
+    >
+
+    <select id="filter-category">
+        <option value="">All Categories</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Fashion">Fashion</option>
+        <option value="Footwear">Footwear</option>
+    </select>
+
+    <select id="sort-products">
+        <option value="">Sort Products</option>
+        <option value="low-high">Price: Low to High</option>
+        <option value="high-low">Price: High to Low</option>
+        <option value="name">Name: A to Z</option>
+    </select>
+
     <div class="product-container" id="product-list">
         <p>Loading products...</p>
     </div>
+</section>
+
+    <section id="cart">
+        <h2>Shopping Cart</h2>
+        <button id="clear-cart" type="button">Clear Cart</button>
+        <ul id="cart-items"></ul>
+        <h3 id="total">Total: ₹0</h3>
     </section>
 
-
-        </div>
-
-        <section id="cart">
-            <h2>Shopping Cart</h2>
-            <button id="clear-cart" type="button">Clear Cart</button>
-            <ul id="cart-items"></ul>
-            <h3 id="total">Total: ₹0</h3>
-        </section>
     <section id="checkout">
-    <h2>Checkout</h2>
+        <h2>Checkout</h2>
+        <form id="checkout-form">
+            <label>Full Name</label>
+            <input type="text" id="customer-name" placeholder="Enter your name" required>
 
-    <form id="checkout-form">
+            <label>Email</label>
+            <input type="email" id="customer-email" placeholder="Enter your email" required>
 
-        <label>Full Name</label>
-        <input type="text" id="customer-name" placeholder="Enter your name" required>
+            <label>Delivery Address</label>
+            <textarea id="customer-address" placeholder="Enter delivery address" required></textarea>
 
-        <label>Email</label>
-        <input type="email" id="customer-email" placeholder="Enter your email" required>
+            <h3 id="order-total">Order Total: ₹0</h3>
+            <button type="submit">Place Order</button>
+        </form>
+        <div id="order-message"></div>
+    </section>
 
-        <label>Delivery Address</label>
-        <textarea id="customer-address" placeholder="Enter delivery address" required></textarea>
-
-        <h3 id="order-total">Order Total: ₹0</h3>
-
-        <button type="submit">Place Order</button>
-
-    </form>
-
-    <div id="order-message"></div>
     <section id="contact">
-    <h2>Contact Us</h2>
-    <p>Have questions about your order? Get in touch with us.</p>
-    <p>Email: support@shopease.com</p>
-    <p>Thank you for shopping with ShopEase!</p>
-</section>
-</section>
-    </main>
-    <button id="back-to-top" title="Back to top">↑ Back to Top</button>
+        <h2>Contact Us</h2>
+        <p>Have questions about your order? Get in touch with us.</p>
+        <p>Email: support@shopease.com</p>
+        <p>Thank you for shopping with ShopEase!</p>
+    </section>
+
+</main>
+<button id="back-to-top" title="Back to top">↑ Back to Top</button>
+
 <footer class="footer">
     <p>&copy; 2026 ShopEase. All rights reserved.</p>
-    <p>Your one-stop online shopping destination.</p>
 </footer>
-    <script src="script.js"></script>
+
+<script src="script.js"></script>
 
 </body>
 </html>

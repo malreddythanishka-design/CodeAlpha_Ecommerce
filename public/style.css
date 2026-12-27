@@ -283,3 +283,18 @@ button:hover {
 #back-to-top:hover {
     background: #444;
 }
+#product-search,
+#sort-products {
+    display: inline-block;
+    padding: 12px;
+    margin: 10px 5px 20px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+    background-color: white;
+    color: black;
+}
+
+#product-search {
+    width: 250px;
+}

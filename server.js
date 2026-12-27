@@ -52,7 +52,8 @@ app.post('/api/products', async (req, res) => {
             name: req.body.name,
             price: req.body.price,
             description: req.body.description,
-            image: req.body.image
+            image: req.body.image,
+            category: req.body.category
         });
 
         const savedProduct = await newProduct.save();
