@@ -59,8 +59,10 @@ function displayProducts(products) {
         const price = document.createElement('p');
         price.textContent = 'Price: ₹' + product.price;
 
+
         const button = document.createElement('button');
         button.textContent = 'Add to Cart';
+
         button.addEventListener('click', function() {
             addToCart(product.name, product.price);
         });
